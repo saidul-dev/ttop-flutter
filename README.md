@@ -1,10 +1,13 @@
-# flutter_sixvalley_ecommerce
+# flutter_ttop_ecommerce
 
 A new Flutter setup application for starting a project.
 
 ## Getting Started
 
 This project is a starting point for a Flutter application.
+
+
+## Flutter 3.22.2
 
 A few resources to get you started if this is your first Flutter project:
 
