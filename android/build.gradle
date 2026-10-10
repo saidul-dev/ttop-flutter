@@ -1,0 +1,72 @@
+// build.gradle (allprojects)
+
+// Set up repositories for dependencies
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    // Set the build directory
+    rootProject.buildDir = '../build'
+
+    // Configure subprojects
+    subprojects {
+        def buildRoot = file("${rootProject.buildDir}").toPath().root
+        def projectRoot = project.projectDir.toPath().root
+        if (buildRoot == projectRoot) {
+            project.buildDir = "${rootProject.buildDir}/${project.name}"
+        }
+    }
+
+    // Ensure evaluation depends on the app module
+    subprojects {
+        project.evaluationDependsOn(':app')
+    }
+}
+
+subprojects { project ->
+    buildscript {
+        repositories {
+            google()
+            mavenCentral()
+        }
+    }
+
+    def fixNamespace = {
+        def androidExt = project.extensions.findByName('android')
+        if (androidExt != null) {
+            if (androidExt.namespace == null) {
+                def manifestFile = project.file("src/main/AndroidManifest.xml")
+                if (manifestFile.exists()) {
+                    def manifestContent = manifestFile.text
+                    def matcher = manifestContent =~ /package="([^"]+)"/
+                    if (matcher.find()) {
+                        androidExt.namespace = matcher.group(1)
+                    } else {
+                        androidExt.namespace = "com.example.${project.name.replaceAll('[^a-zA-Z0-9_]', '_')}"
+                    }
+                } else {
+                    androidExt.namespace = "com.example.${project.name.replaceAll('[^a-zA-Z0-9_]', '_')}"
+                }
+            }
+            androidExt.compileOptions {
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
+            }
+        }
+    }
+    if (project.state.executed) {
+        fixNamespace()
+    } else {
+        project.afterEvaluate {
+            fixNamespace()
+        }
+    }
+
+    project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions {
+            jvmTarget = "17"
+        }
+    }
+}
