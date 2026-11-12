@@ -10,7 +10,7 @@
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)com.ttop.reseller</string>
+		<string>$(AppIdentifierPrefix)com.ttop.bd</string>
 	</array>
 </dict>
 </plist>

@@ -1,4 +1,4 @@
-package com.ttop.reseller
+package com.ttop.bd
 
 import io.flutter.embedding.android.FlutterActivity
 

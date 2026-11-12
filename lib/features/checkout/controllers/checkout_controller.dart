@@ -93,37 +93,20 @@ class CheckoutController with ChangeNotifier {
     _newUser = false;
     notifyListeners();
 
-    print("====SSlCommarzResponce=====>>SSlCall111");
-    sslcommerz();
+    if (placeOrderModel?.paymentMethod == 'cash on') {
+      ApiResponse apiResponse = await checkoutServiceInterface.cashOnDeliveryPlaceOrder(placeOrderModel!);
+      _isLoading = false;
+      if (apiResponse.response != null && (apiResponse.response!.statusCode == 200 || apiResponse.response!.statusCode == 201)) {
+        callback(true, apiResponse.response?.data['message']?.toString() ?? '', apiResponse.response?.data['order_id']?.toString() ?? '', _newUser);
+      } else {
+        ApiChecker.checkApi(apiResponse);
+        callback(false, apiResponse.error.toString(), '', _newUser);
+      }
+    } else {
+      print("====SSlCommarzResponce=====>>SSlCall111");
+      sslcommerz();
+    }
 
-    ApiResponse apiResponse;
-    // isfOffline?
-    // apiResponse = await checkoutServiceInterface.offlinePaymentPlaceOrder(addressID, couponCode,couponAmount, billingAddressId, orderNote, keyList, inputValueList, offlineMethodSelectedId, offlineMethodSelectedName, paymentNote, _isCheckCreateAccount, passwordController.text.trim()):
-    // wallet?
-    // apiResponse = await checkoutServiceInterface.walletPaymentPlaceOrder(addressID, couponCode,couponAmount, billingAddressId, orderNote, _isCheckCreateAccount, passwordController.text.trim()):
-    // apiResponse = await checkoutServiceInterface.cashOnDeliveryPlaceOrder(placeOrderModel!);
-    //
-    // if (apiResponse.response != null && apiResponse.response!.statusCode == 201) {
-    //   print("====PlaceOrderApiResponce====>>${apiResponse.response!.data}");
-    //
-    //   _isCheckCreateAccount = false;
-    //   _isLoading = false;
-    //   _selectedDeliveryOption = 1;
-    //   _paymentMethodIndex = -1;
-    //   sameAsBilling = false;
-    //
-    //
-    //   // OrderResponseModel orderResponseModel = OrderResponseModel.from
-    //
-    //   /// toDo  Order Payment
-    //   // placeOrderPayment
-    //
-    //   String message = apiResponse.response!.data.toString();
-    //   callback(true, message, '', _newUser);
-    // } else {
-    //   _isLoading = false;
-    //  ApiChecker.checkApi(apiResponse);
-    // }
     notifyListeners();
   }
 

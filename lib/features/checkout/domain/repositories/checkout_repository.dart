@@ -21,8 +21,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
   Future<ApiResponse> cashOnDeliveryPlaceOrder(PlaceOrderModel placeOrderModel) async {
     try {
       final response = await dioClient!.post(
-        '${AppConstants.orderPlaceUri}',
-        data: placeOrderModel
+        AppConstants.orderPlaceUri,
+        data: placeOrderModel.toJson(),
       );
       return ApiResponse.withSuccess(response);
     } catch (e) {

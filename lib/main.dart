@@ -50,21 +50,23 @@ Future<void> main() async {
     systemNavigationBarColor: Colors.transparent,
     systemNavigationBarContrastEnforced: false,
   ));
-if(Firebase.apps.isEmpty){
-  if(Platform.isAndroid){
-    await Firebase.initializeApp(
-        name: 'ttop',
-        options: const FirebaseOptions(
-        apiKey: "current_key here",
-        projectId: "mobilesdk_app_id here",
-        messagingSenderId: "project_number here",
-        appId: "project_id here"
-    ));
-  }else{
-    await Firebase.initializeApp();
-  }
-}
-  await FlutterDownloader.initialize(debug: true , ignoreSsl: true);
+
+// if(Firebase.apps.isEmpty){
+//   if(Platform.isAndroid){
+//     await Firebase.initializeApp(
+//         name: 'ttop',
+//         options: const FirebaseOptions(
+//         apiKey: "current_key here",
+//         projectId: "mobilesdk_app_id here",
+//         messagingSenderId: "project_number here",
+//         appId: "project_id here"
+//     ));
+//   }else{
+//     await Firebase.initializeApp();
+//   }
+// }
+// await FlutterDownloader.initialize(debug: true , ignoreSsl: true);
+
   await di.init();
 
   flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();

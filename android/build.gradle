@@ -12,11 +12,7 @@ allprojects {
 
     // Configure subprojects
     subprojects {
-        def buildRoot = file("${rootProject.buildDir}").toPath().root
-        def projectRoot = project.projectDir.toPath().root
-        if (buildRoot == projectRoot) {
-            project.buildDir = "${rootProject.buildDir}/${project.name}"
-        }
+        project.buildDir = "${rootProject.buildDir}/${project.name}"
     }
 
     // Ensure evaluation depends on the app module

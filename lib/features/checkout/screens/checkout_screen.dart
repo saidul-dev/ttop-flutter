@@ -155,8 +155,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                           orderItemQuantities: widget.resolvedItemQuantities,
                           deliveryCharge: deliveryCharge,
                           orderTotal: widget.resolvedPrice + deliveryCharge,
-                          note: 'Hello World.....'
+                          note: orderProvider.orderNoteController.text,
                         );
+
 
                         orderProvider.placeOrder(
                           callback: _callback,
@@ -466,4 +467,5 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 }
+
 

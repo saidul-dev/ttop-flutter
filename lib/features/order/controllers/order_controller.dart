@@ -30,6 +30,7 @@ class OrderController with ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       if(offset == 1){
         orderListModel = OrderListModel.fromJson(apiResponse.response?.data);
+        orderListModel?.data?.orderData?.sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
         // orderModel = OrderModel.fromJson(apiResponse.response?.data);
         if(type == 'reorder'){
           // deliveredOrderModel = OrderModel.fromJson(apiResponse.response?.data);
