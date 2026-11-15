@@ -50,6 +50,16 @@ subprojects { project ->
                 sourceCompatibility JavaVersion.VERSION_17
                 targetCompatibility JavaVersion.VERSION_17
             }
+            // Plugin (library) modules must not run R8 on themselves. flutter_sslcommerz
+            // sets minifyEnabled=true without keeping FlutterSslcommerzPlugin, so R8
+            // deleted it -> GeneratedPluginRegistrant crashed -> every plugin after it
+            // (shared_preferences, ...) was unregistered -> white screen in release.
+            // The app module's R8 pass still shrinks everything with the app's rules.
+            if (project.plugins.hasPlugin('com.android.library')) {
+                androidExt.buildTypes.configureEach { bt ->
+                    bt.minifyEnabled = false
+                }
+            }
         }
     }
     if (project.state.executed) {
