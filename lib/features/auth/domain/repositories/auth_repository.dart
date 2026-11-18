@@ -64,8 +64,8 @@ class AuthRepository implements AuthRepoInterface{
   Future<ApiResponse> updateDeviceToken() async {
     try {
       String? deviceToken = await _getDeviceToken();
-      FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
-      FirebaseMessaging.instance.subscribeToTopic(AppConstants.demoTopic);
+    //  await _subscribeToTopicSafely(AppConstants.topic);
+      //await _subscribeToTopicSafely(AppConstants.demoTopic);
       Response response = await dioClient!.post(
         AppConstants.tokenUri,
         data: {"_method": "put", 'guest_id' : Provider.of<AuthController>(Get.context!, listen: false).getGuestToken(),
@@ -77,17 +77,34 @@ class AuthRepository implements AuthRepoInterface{
     }
   }
 
+  static const Duration _firebaseTimeout = Duration(seconds: 10);
+
+  /// Never throws and never hangs: FIS_AUTH_ERROR, network failures or
+  /// timeouts are logged and result in a null token.
   Future<String?> _getDeviceToken() async {
     String? deviceToken;
-    if(Platform.isIOS) {
-      deviceToken = await FirebaseMessaging.instance.getAPNSToken();
-    }else {
-      deviceToken = await FirebaseMessaging.instance.getToken();
+    try {
+      if(Platform.isIOS) {
+        deviceToken = await FirebaseMessaging.instance.getAPNSToken().timeout(_firebaseTimeout);
+      }else {
+        deviceToken = await FirebaseMessaging.instance.getToken().timeout(_firebaseTimeout);
+      }
+    } catch (e) {
+      log('FCM getToken failed (ignored): $e');
+      return null;
     }
     if (deviceToken != null) {
       log('--------Device Token---------- $deviceToken--');
     }
     return deviceToken;
+  }
+
+  Future<void> _subscribeToTopicSafely(String topic) async {
+    try {
+      await FirebaseMessaging.instance.subscribeToTopic(topic).timeout(_firebaseTimeout);
+    } catch (e) {
+      log('FCM subscribeToTopic($topic) failed (ignored): $e');
+    }
   }
 
 

@@ -16,12 +16,29 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 class NotificationHelper {
+  static Future<bool?>? _permissionRequest;
+
+  /// Single-flight guard: concurrent callers share one in-flight request
+  /// instead of triggering PlatformException(permissionRequestInProgress).
+  static Future<bool?> requestNotificationPermission(FlutterLocalNotificationsPlugin plugin) {
+    return _permissionRequest ??= () async {
+      try {
+        return await plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+            ?.requestNotificationsPermission();
+      } catch (e) {
+        log('Notification permission request failed (ignored): $e');
+        _permissionRequest = null;
+        return null;
+      }
+    }();
+  }
+
   static Future<void> initialize(FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
     var androidInitialize = const AndroidInitializationSettings('notification_icon');
     var iOSInitialize = const DarwinInitializationSettings();
     var initializationsSettings = InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
-    flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-    flutterLocalNotificationsPlugin.initialize(initializationsSettings, onDidReceiveNotificationResponse: (NotificationResponse load) async {
+    await flutterLocalNotificationsPlugin.initialize(initializationsSettings, onDidReceiveNotificationResponse: (NotificationResponse load) async {
       try{
 
         NotificationBody payload;

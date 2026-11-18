@@ -69,22 +69,24 @@ Future<void> main() async {
 
   await di.init();
 
-  flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-
   NotificationBody? body;
   try {
-      final RemoteMessage? remoteMessage = await FirebaseMessaging.instance.getInitialMessage();
-      if (remoteMessage != null) {
-        body = NotificationHelper.convertNotification(remoteMessage.data);
-      }
-      await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
-      FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+    final RemoteMessage? remoteMessage = await FirebaseMessaging.instance
+        .getInitialMessage()
+        .timeout(const Duration(seconds: 5));
+    if (remoteMessage != null) {
+      body = NotificationHelper.convertNotification(remoteMessage.data);
+    }
+  } catch (e) {
+    debugPrint('FCM getInitialMessage failed (ignored): $e');
+  }
 
-  }catch(_) {}
-
-
-  await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
-  FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+  try {
+    await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
+    FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+  } catch (e) {
+    debugPrint('Notification init failed (ignored): $e');
+  }
 
   runApp(MultiProvider(providers: [
       ChangeNotifierProvider(create: (context) => di.sl<CategoryController>()),
@@ -111,6 +113,13 @@ Future<void> main() async {
     ],
     child: MyApp(body: body),
   ));
+
+  // Ask for the notification permission only after the first frame is drawn,
+  // so the system dialog can never hold up the first screen. The single-flight
+  // guard in NotificationHelper keeps it from overlapping with other requests.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    NotificationHelper.requestNotificationPermission(flutterLocalNotificationsPlugin);
+  });
 }
 
 class MyApp extends StatelessWidget {
