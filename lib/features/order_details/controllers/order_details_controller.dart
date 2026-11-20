@@ -244,10 +244,7 @@ class OrderDetailsController with ChangeNotifier {
     _downloaodIndex = index;
     notifyListeners();
 
-    var status = await Permission.storage.status;
-    if (!status.isGranted) {
-      await Permission.storage.request();
-    }
+    await requestPermissions();
 
     var selectedFolderType = FolderType.download;
     final subFolderPathCtrl = TextEditingController();
@@ -357,11 +354,22 @@ class OrderDetailsController with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> requestPermissions() async {
-    var status = await Permission.storage.status;
-    if (!status.isGranted) {
-      await Permission.storage.request();
-    }
+  static Future<void>? _storagePermissionRequest;
+
+  /// Single-flight guard so overlapping taps never start a second request.
+  Future<void> requestPermissions() {
+    return _storagePermissionRequest ??= () async {
+      try {
+        var status = await Permission.storage.status;
+        if (!status.isGranted) {
+          await Permission.storage.request();
+        }
+      } catch (e) {
+        debugPrint('Storage permission request failed (ignored): $e');
+      } finally {
+        _storagePermissionRequest = null;
+      }
+    }();
   }
 }
 
