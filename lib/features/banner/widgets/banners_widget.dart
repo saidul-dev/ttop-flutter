@@ -19,19 +19,19 @@ class BannersWidget extends StatelessWidget {
             double width = MediaQuery.of(context).size.width;
             return Stack(children: [
                 bannerProvider.mainBannerList != null ? bannerProvider.mainBannerList!.isNotEmpty ?
-                SizedBox(height: width* 0.5 , width: width,
+                SizedBox(height: width * 0.46, width: width,
                   child: Column(children: [
-                      SizedBox(height: width * 0.5, width: width,
+                      SizedBox(height: width * 0.46, width: width,
                         child: CarouselSlider.builder(
                           options: CarouselOptions(
-                            aspectRatio: 3/1,
-                            viewportFraction: 0.9,
-                            autoPlayInterval: const Duration(seconds: 2),
+                            aspectRatio: 3 / 1,
+                            viewportFraction: 0.92,
+                            autoPlayInterval: const Duration(seconds: 3),
                             autoPlay: true,
                             pauseAutoPlayOnTouch: true,
                             pauseAutoPlayOnManualNavigate: true,
                             pauseAutoPlayInFiniteScroll: true,
-                            enlargeFactor: .2,
+                            enlargeFactor: .18,
                             enlargeCenterPage: true,
                             disableCenter: true,
                             onPageChanged: (index, reason) {
@@ -43,12 +43,20 @@ class BannersWidget extends StatelessWidget {
                               onTap: () { },
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                child: Container(decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                  color: Provider.of<ThemeController>(context, listen: false).darkTheme?
-                                  Theme.of(context).primaryColor.withOpacity(.1) :
-                                  Theme.of(context).primaryColor.withOpacity(.05)),
-                                    child: CustomImageWidget(image: '${bannerProvider.mainBannerList?[index].image}')
+                                child: Container(
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                                    color: Provider.of<ThemeController>(context, listen: false).darkTheme?
+                                    Theme.of(context).primaryColor.withOpacity(.1) :
+                                    Theme.of(context).primaryColor.withOpacity(.05)),
+                                  child: CustomImageWidget(
+                                    image: '${bannerProvider.mainBannerList?[index].image}',
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                               ),
                             );
