@@ -133,7 +133,7 @@ class CategoryData {
   CategoryData.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     name = json['name'];
-    parentId = json['parent_id'];
+    // parentId = json['parent_id'];
     image = json['image'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
