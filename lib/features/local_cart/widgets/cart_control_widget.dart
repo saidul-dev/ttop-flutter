@@ -21,12 +21,25 @@ class CartAddButton extends StatelessWidget {
     required this.unitPrice,
   });
 
+  static const List<BoxShadow> _buttonShadow = [
+    BoxShadow(
+      color: Color(0x24000000),
+      blurRadius: 6,
+      spreadRadius: 0.5,
+      offset: Offset(0, 2),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color brandRed = isDark
+        ? const Color(0xFFEC1C24)
+        : Theme.of(context).primaryColor;
+
     return Consumer<LocalCartController>(
       builder: (context, cart, _) {
         final qty = cart.getQuantity(productId);
-        final primaryColor = Theme.of(context).primaryColor;
 
         if (qty > 0) {
           // ── Expanded outlined controller expanding to the left ──
@@ -36,19 +49,13 @@ class CartAddButton extends StatelessWidget {
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: primaryColor,
+                color: brandRed,
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: _buttonShadow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -56,7 +63,7 @@ class CartAddButton extends StatelessWidget {
                 // Minus button
                 _OutlinedPillButton(
                   icon: Icons.remove_rounded,
-                  color: primaryColor,
+                  color: brandRed,
                   onTap: () => cart.decreaseItem(productId),
                 ),
 
@@ -70,7 +77,7 @@ class CartAddButton extends StatelessWidget {
                       '$qty',
                       key: ValueKey<int>(qty),
                       style: TextStyle(
-                        color: primaryColor,
+                        color: brandRed,
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
@@ -81,7 +88,7 @@ class CartAddButton extends StatelessWidget {
                 // Plus button
                 _OutlinedPillButton(
                   icon: Icons.add_rounded,
-                  color: primaryColor,
+                  color: brandRed,
                   onTap: () => cart.addItem(
                     productId: productId,
                     name: productName,
@@ -111,17 +118,15 @@ class CartAddButton extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: primaryColor,
+                color: Colors.white,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryColor.withOpacity(0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                border: Border.all(
+                  color: brandRed,
+                  width: 1.5,
+                ),
+                boxShadow: _buttonShadow,
               ),
-              child: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+              child: Icon(Icons.add_rounded, color: brandRed, size: 21),
             ),
           ),
         );
