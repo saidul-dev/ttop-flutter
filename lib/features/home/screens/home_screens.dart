@@ -3,26 +3,19 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_wid
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custome_drawer.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/title_row_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/screens/auth_screen_login.dart';
 import 'package:flutter_sixvalley_ecommerce/features/banner/controllers/banner_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/banner/widgets/banners_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_list_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/home/widgets/cunstomer_affiliate_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/featured_product_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/home_business_category_view.dart';
+import 'package:flutter_sixvalley_ecommerce/features/home/widgets/social_quick_links_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/enums/product_type.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/widgets/products_list_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/splash/domain/models/config_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
-import 'package:flutter_sixvalley_ecommerce/theme/controllers/theme_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:provider/provider.dart';
 
 
@@ -108,171 +101,106 @@ class _HomePageState extends State<HomePage> {
   bool singleVendor = false;
   @override
   void initState() {
-    HomePage.loadData(false);
-
-    if(Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-
-    }
     super.initState();
+    // Defer data loading until after the first frame so controller
+    // notifyListeners() calls don't fire while the widget tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      HomePage.loadData(false);
+    });
   }
 
 
   @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ConfigModel? configModel = Provider.of<SplashController>(context, listen: false).configModel;
-
-    List<String?> types =[getTranslated('new_arrival', context),getTranslated('top_product', context),
-      getTranslated('best_selling', context),  getTranslated('discounted_product', context)];
-
-    return Scaffold(resizeToAvoidBottomInset: false,
-      appBar: const CustomAppBar(title: 'asfsadf'),
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      appBar: const CustomAppBar(title: 'Ttop', showAuthAction: true),
       drawer: CustomDrawer(),
-      body: SafeArea(child: RefreshIndicator(
-        onRefresh: () async {
-          await HomePage.loadData( true);
-        },
-        child: CustomScrollView(controller: _scrollController, slivers: [
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await HomePage.loadData(true);
+          },
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Hero Banner Slider
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+                    const BannersWidget(),
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
 
+                    // 2. TTOP Package Products
+                    SizedBox(
+                      key: _adminProductsKey,
+                      child: const FeaturedProductWidget(),
+                    ),
+                    const SizedBox(height: Dimensions.paddingSizeDefault),
 
-          SliverToBoxAdapter(child:
-            Consumer<SplashController>(
-              builder: (context, announcement, _){
-                return !Provider.of<AuthController>(context, listen: false).isLoggedIn() ? CunstomerAffiliateBar(
-                  onAffiliateTap: () {
-                    Navigator.pushAndRemoveUntil(Get.context!, MaterialPageRoute(builder: (_) => const AuthScreen()), (route) => false);
-                  },
-                  onCustomerTap: () {
+                    // 3. Static 4-Item Social & App Quick-Links Row
+                    const SocialQuickLinksWidget(),
+                    const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                  },
-                ) : const SizedBox();
-              })
-          ),
+                    // 4. Static 10-Item Business Category Grid (2x5)
+                    CategoryGrid((int index) {
+                      if (index == 1) {
+                        scrollToAdminProducts();
+                      } else if (index == 2) {
+                        scrollToNecessaryProducts();
+                      } else {
+                        showCustomSnackBar('Coming Soon...', context, isError: false);
+                      }
+                    }),
+                    const SizedBox(height: Dimensions.paddingSizeDefault),
 
+                    // 5. Popular Categories (up to 30 circular items + View All)
+                    const CategoryListWidget(isHomePage: true),
+                    const SizedBox(height: Dimensions.paddingSizeDefault),
 
-
-          SliverToBoxAdapter(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              const BannersWidget(),
-
-
-              SizedBox(
-                key: _adminProductsKey,
-                child: const FeaturedProductWidget()),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-              CategoryGrid((int index) {
-                if(index == 1) {
-                  scrollToAdminProducts();
-                } else if (index == 2) {
-                  scrollToNecessaryProducts();
-                } else {
-                  showCustomSnackBar('Coming Soon...', context, isError: false);
-                }
-              }),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-              const CategoryListWidget(isHomePage: true),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-
-              TitleRowWidget(title: getTranslated('your_nessery_products', context)),
-
-              Consumer<ProductController>(
-                builder: (ctx,prodProvider,child) {
-                  return Container(
-                      key: _necessaryProductsKey,
-                      decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onSecondaryContainer),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        // Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeSmall, 0),
-                        //   child: Row(children: [
-                        //     Expanded(child: Text(prodProvider.title == 'xyz' ? getTranslated('new_arrival',context)!:
-                        //     prodProvider.title!, style: titleHeader)),
-                        //     prodProvider.latestProductList != null ?
-                        //     PopupMenuButton(
-                        //       padding: const EdgeInsets.all(0),
-                        //       itemBuilder: (context) {
-                        //         return [
-                        //
-                        //           PopupMenuItem(
-                        //             value: ProductType.newArrival,
-                        //             child: Text(getTranslated('new_arrival',context)??'', style: textRegular.copyWith(
-                        //               color: prodProvider.productType == ProductType.newArrival ? Theme.of(context).primaryColor :  Theme.of(context).textTheme.bodyLarge?.color,
-                        //             )),
-                        //           ),
-                        //
-                        //           PopupMenuItem(
-                        //             value: ProductType.topProduct,
-                        //             child: Text(getTranslated('top_product',context)??'', style: textRegular.copyWith(
-                        //               color: prodProvider.productType == ProductType.topProduct ? Theme.of(context).primaryColor :  Theme.of(context).textTheme.bodyLarge?.color,
-                        //             )),
-                        //           ),
-                        //
-                        //           PopupMenuItem(
-                        //             value: ProductType.bestSelling,
-                        //             child: Text(getTranslated('best_selling',context)??'', style: textRegular.copyWith(
-                        //               color: prodProvider.productType == ProductType.bestSelling ? Theme.of(context).primaryColor :  Theme.of(context).textTheme.bodyLarge?.color,
-                        //             )),
-                        //           ),
-                        //
-                        //           PopupMenuItem(
-                        //             value: ProductType.discountedProduct,
-                        //             child: Text(getTranslated('discounted_product',context)??'',  style: textRegular.copyWith(
-                        //               color: prodProvider.productType == ProductType.discountedProduct ? Theme.of(context).primaryColor :  Theme.of(context).textTheme.bodyLarge?.color,
-                        //             )),
-                        //           ),
-                        //         ];
-                        //       },
-                        //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-                        //       child: Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeExtraSmall,
-                        //           Dimensions.paddingSizeSmall,
-                        //           Dimensions.paddingSizeExtraSmall,Dimensions.paddingSizeSmall ),
-                        //           child: Image.asset(Images.dropdown, scale: 3)),
-                        //       onSelected: (ProductType value) {
-                        //         if(value == ProductType.newArrival){
-                        //           Provider.of<ProductController>(context, listen: false).changeTypeOfProduct(value, types[0]);
-                        //         }else if(value == ProductType.topProduct){
-                        //           Provider.of<ProductController>(context, listen: false).changeTypeOfProduct(value, types[1]);
-                        //         }else if(value == ProductType.bestSelling){
-                        //           Provider.of<ProductController>(context, listen: false).changeTypeOfProduct(value, types[2]);
-                        //         }else if(value == ProductType.discountedProduct){
-                        //           Provider.of<ProductController>(context, listen: false).changeTypeOfProduct(value, types[3]);
-                        //         }
-                        //         Provider.of<ProductController>(context, listen: false).getLatestProductList(1, reload: true);
-                        //       },
-                        //     ) : const SizedBox()])),
-
-                        Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                          child: ProductListWidget(
-                            isHomePage: false,
-                            productType: ProductType.newArrival,
-                            scrollController: _scrollController
+                    // 6. Vendor / Necessary Products
+                    TitleRowWidget(title: getTranslated('your_nessery_products', context)),
+                    Consumer<ProductController>(
+                      builder: (ctx, prodProvider, child) {
+                        return Container(
+                          key: _necessaryProductsKey,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.onSecondaryContainer,
                           ),
-                        ),
-
-                        const SizedBox(height: Dimensions.homePagePadding)
-
-
-
-
-                      ]
-                    )
-                  );
-                }
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeSmall,
+                                ),
+                                child: ProductListWidget(
+                                  isHomePage: false,
+                                  productType: ProductType.newArrival,
+                                  scrollController: _scrollController,
+                                ),
+                              ),
+                              const SizedBox(height: Dimensions.homePagePadding),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-
-
-
             ],
-            ),
-          )
-        ],
+          ),
         ),
-      ),
       ),
     );
   }

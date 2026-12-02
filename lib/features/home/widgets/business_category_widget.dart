@@ -6,31 +6,45 @@ class BusinessCategoryWidget extends StatelessWidget {
   final VoidCallback onTap;
 
   const BusinessCategoryWidget({
-    Key? key,
+    super.key,
     required this.name,
     required this.icon,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        // side: BorderSide(color: Theme.of(context).primaryColor.withOpacity(0.50)),
       ),
-      elevation: 2,
+      elevation: 1.5,
       child: InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 30, color: Theme.of(context).primaryColor),
-              const SizedBox(height: 8), // Adjust spacing
-              Text(name,
-                textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: Colors.black),
-                maxLines: 3, overflow: TextOverflow.ellipsis,
+              Icon(
+                icon,
+                size: 26,
+                color: Theme.of(context).primaryColor,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  height: 1.15,
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black87,
+                ),
               ),
             ],
           ),
