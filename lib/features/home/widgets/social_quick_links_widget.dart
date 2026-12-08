@@ -3,10 +3,17 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakba
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class _SocialQuickLinkItem {
   final String id;
   final String title;
+
+  /// Opened on tap.
+  final String url;
+
+  /// Open inside the app (our own website) rather than in the Facebook / YouTube / WhatsApp app.
+  final bool inApp;
   final Color badgeColor;
   final String? svgIcon;
   final IconData? fallbackIcon;
@@ -14,6 +21,8 @@ class _SocialQuickLinkItem {
   const _SocialQuickLinkItem({
     required this.id,
     required this.title,
+    required this.url,
+    this.inApp = false,
     required this.badgeColor,
     this.svgIcon,
     this.fallbackIcon,
@@ -43,39 +52,54 @@ class SocialQuickLinksWidget extends StatelessWidget {
 </svg>
 ''';
 
-  // TODO(dynamic-social-links): Currently hardcoded with static items & placeholder actions.
-  // Replace with dynamic API data (title, icon/logo URL, target URL/deep link) once backend endpoint is provided.
   static const List<_SocialQuickLinkItem> _items = [
     _SocialQuickLinkItem(
       id: 'facebook_page',
       title: 'ফেইজবুক পেইজ',
+      url: 'https://www.facebook.com/share/1E1juQuzzV/?mibextid=wwXIfr',
       badgeColor: Color(0xFF1877F2),
       svgIcon: _facebookSvg,
     ),
     _SocialQuickLinkItem(
       id: 'youtube_video',
       title: 'ইউটিউব ভিডিও',
+      url: 'https://youtube.com/@sourcebd2026?si=EZ1WPl6bMgyAN32z',
       badgeColor: Color(0xFFFF0000),
       svgIcon: _youtubeSvg,
     ),
     _SocialQuickLinkItem(
       id: 'whatsapp',
       title: 'হোয়াটস অ্যাপস',
+      // WhatsApp chat with 01342666688 (wa.me wants the number with the country code, without + or the leading 0).
+      url: 'https://wa.me/8801342666688',
       badgeColor: Color(0xFF25D366),
       svgIcon: _whatsappSvg,
     ),
     _SocialQuickLinkItem(
       id: 'hisabi_app',
       title: 'আয়ব্যয় হিসাবী অ্যাপ',
+      url: 'https://ttop.com.bd/hisab',
+      inApp: true,
       badgeColor: Color(0xFF0D9488),
       fallbackIcon: Icons.calculate_rounded,
     ),
   ];
 
-  void _handleTap(BuildContext context, _SocialQuickLinkItem item) {
-    // TODO(dynamic-social-links): Currently hardcoded with static items & placeholder actions.
-    // Replace with dynamic API data (title, icon/logo URL, target URL/deep link) once backend endpoint is provided.
-    showCustomSnackBar('${item.title} — শীঘ্রই যুক্ত হচ্ছে...', context, isError: false);
+  /// Facebook, YouTube and WhatsApp open in their own app when installed (otherwise the browser);
+  /// the hisab page opens in an in-app browser tab.
+  Future<void> _handleTap(BuildContext context, _SocialQuickLinkItem item) async {
+    bool opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(item.url),
+        mode: item.inApp ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && context.mounted) {
+      showCustomSnackBar('লিংকটি খোলা যায়নি', context);
+    }
   }
 
   @override
