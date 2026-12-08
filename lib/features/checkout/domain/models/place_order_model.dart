@@ -5,6 +5,7 @@ class PlaceOrderModel {
   List<int>? orderItemIds;
   List<int>? orderItemQuantities;
   double? deliveryCharge;
+  String? deliveryArea; // inside_dhaka | outside_dhaka
   double? orderTotal;
   String? note;
 
@@ -15,6 +16,7 @@ class PlaceOrderModel {
     this.orderItemIds,
     this.orderItemQuantities,
     this.deliveryCharge,
+    this.deliveryArea,
     this.orderTotal,
     this.note,
   });
@@ -27,6 +29,7 @@ class PlaceOrderModel {
     orderItemIds = List<int>.from(json['ordered_item_id'] ?? []);
     orderItemQuantities = List<int>.from(json['ordered_item_quantity'] ?? []);
     deliveryCharge = json['delivery_charge'];
+    deliveryArea = json['delivery_area'];
     orderTotal = json['order_total'];
     note = json['note'];
   }
@@ -40,6 +43,7 @@ class PlaceOrderModel {
     data['ordered_item_id'] = orderItemIds;
     data['ordered_item_quantity'] = orderItemQuantities;
     data['delivery_charge'] = deliveryCharge;
+    data['delivery_area'] = deliveryArea;
     data['order_total'] = orderTotal;
     data['note'] = note;
     return data;

@@ -148,7 +148,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                       } else if (orderProvider.selectedDeliveryOption == -1) {
                         showCustomSnackBar('ডেলিভারি অপশন নির্বাচন করুন', context, isToaster: true);
                       } else {
-                        final deliveryCharge = orderProvider.selectedDeliveryOption == 1 ? 70.0 : orderProvider.selectedDeliveryOption == 3 ? 0.0 : 150.0;
+                        final deliveryCharge = orderProvider.deliveryCharge;
                         PlaceOrderModel placeOrderBody = PlaceOrderModel(
                           address: address,
                           phone: phone,
@@ -156,6 +156,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                           orderItemIds: widget.resolvedItemIds,
                           orderItemQuantities: widget.resolvedItemQuantities,
                           deliveryCharge: deliveryCharge,
+                          deliveryArea: orderProvider.deliveryArea,
                           orderTotal: widget.resolvedPrice, // products only, like the website; delivery is sent apart
                           note: orderProvider.orderNoteController.text,
                         );
@@ -306,6 +307,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                       child: ChoosePaymentWidget(onlyDigital: widget.onlyDigital)),
 
+                      const DeliveryChargeWidget(),
+
 
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                                             Container(
@@ -366,11 +369,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                       title: getTranslated('shipping_fee', context),
                                       amount: PriceConverter.convertPrice(
                                         context,
-                                        orderProvider.selectedDeliveryOption == 1
-                                            ? 70
-                                            : orderProvider.selectedDeliveryOption == 3
-                                                ? 0
-                                                : 150,
+                                        orderProvider.deliveryCharge,
                                       ),
                                     ),
                                     Divider(height: 12, color: Theme.of(context).dividerColor.withOpacity(0.2)),
@@ -378,12 +377,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                       title: getTranslated('total_payable', context),
                                       amount: PriceConverter.convertPrice(
                                         context,
-                                        (widget.resolvedPrice +
-                                            (orderProvider.selectedDeliveryOption == 1
-                                                ? 70
-                                                : orderProvider.selectedDeliveryOption == 3
-                                                    ? 0
-                                                    : 150)),
+                                        widget.resolvedPrice + orderProvider.deliveryCharge,
                                       ),
                                     ),
                                   ],

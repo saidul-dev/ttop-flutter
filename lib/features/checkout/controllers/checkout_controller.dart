@@ -47,8 +47,15 @@ class CheckoutController with ChangeNotifier {
 
   List<String> deliveryOptions = ['ঢাকার ভিতরে', 'ঢাকার বাইরে'];
 
+  /// 1 = inside Dhaka, 2 = outside Dhaka. The charges are global, as on the website and the admin
+  /// panel (Order::DELIVERY_AREAS); the server sets the charge from [deliveryArea] in the end.
   int? _selectedDeliveryOption = 1;
   int? get selectedDeliveryOption => _selectedDeliveryOption;
+  static const double insideDhakaCharge = 70;
+  static const double outsideDhakaCharge = 150;
+  bool get isOutsideDhaka => _selectedDeliveryOption == 2;
+  double get deliveryCharge => isOutsideDhaka ? outsideDhakaCharge : insideDhakaCharge;
+  String get deliveryArea => isOutsideDhaka ? 'outside_dhaka' : 'inside_dhaka';
 
 
 
