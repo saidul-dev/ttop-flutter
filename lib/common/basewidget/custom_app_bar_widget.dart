@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/screens/auth_screen_login.dart';
+import 'package:flutter_sixvalley_ecommerce/features/dashboard/screens/dashboard_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -44,11 +45,19 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         toolbarHeight: 50,
         iconTheme: IconThemeData(color: Theme.of(context).textTheme.bodyLarge?.color),
         automaticallyImplyLeading: false,
-        title: Image.asset(
-          Images.logoWithNameImage,
-          height: 44,
-          width: 114,
-          fit: BoxFit.contain,
+        title: Semantics(
+          button: true,
+          label: 'Home',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _goHome(context),
+            child: Image.asset(
+              Images.logoWithNameImage,
+              height: 44,
+              width: 114,
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
         centerTitle: true,
         excludeHeaderSemantics: true,
@@ -125,6 +134,20 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               ]
             : null,
       ),
+    );
+  }
+
+  /// Logo tap: on a dashboard tab, switch to the home tab; on any other screen, go back to the
+  /// dashboard's home tab, closing the screens on top.
+  void _goHome(BuildContext context) {
+    final dashboard = context.findAncestorStateOfType<DashBoardScreenState>();
+    if (dashboard != null) {
+      dashboard.showHomeTab();
+      return;
+    }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const DashBoardScreen()),
+      (route) => false,
     );
   }
 

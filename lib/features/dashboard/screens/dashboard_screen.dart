@@ -203,6 +203,9 @@ class DashBoardScreenState extends State<DashBoardScreen>
     });
   }
 
+  /// Switches to the home tab (the app bar logo calls this).
+  void showHomeTab() => _setPage(0);
+
   List<Widget> _getBottomWidget(bool isSingleVendor) {
     List<Widget> list = [];
     for (int index = 0; index < _screens.length; index++) {

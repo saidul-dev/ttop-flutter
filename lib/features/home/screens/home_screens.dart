@@ -5,6 +5,7 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakba
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/title_row_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/banner/controllers/banner_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/banner/widgets/banners_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/catalog/widgets/home_search_bar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_list_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/featured_product_widget.dart';
@@ -135,6 +136,10 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Product search
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+                    const HomeSearchBarWidget(),
+
                     // 1. Hero Banner Slider
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                     const BannersWidget(),

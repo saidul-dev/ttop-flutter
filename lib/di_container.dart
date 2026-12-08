@@ -88,6 +88,7 @@ import 'features/wallet/domain/repositories/wallet_repository_interface.dart';
 import 'features/wallet/domain/services/wallet_service.dart';
 import 'features/wallet/domain/services/wallet_service_interface.dart';
 import 'localization/controllers/localization_controller.dart';
+import 'features/catalog/domain/repositories/catalog_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -104,6 +105,7 @@ Future<void> init() async {
 
   // Repository
   sl.registerLazySingleton(() => CategoryRepository(dioClient: sl()));
+  sl.registerLazySingleton(() => CatalogRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ProductRepository(dioClient: sl()));
   sl.registerLazySingleton(() => BannerRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AuthRepository(dioClient: sl(), sharedPreferences: sl()));

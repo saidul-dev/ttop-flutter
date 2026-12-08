@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/title_row_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/catalog/screens/category_products_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/screens/all_categories_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_shimmer_widget.dart';
@@ -59,15 +59,17 @@ class CategoryListWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                         splashColor: Colors.transparent,
                         highlightColor: Colors.transparent,
-                        onTap: () {
-                          // TODO(category-wise-products): Navigate to CategoryProductsScreen(categoryId: category.id, categoryName: category.name)
-                          // once the backend category-wise product API endpoint is implemented.
-                          showCustomSnackBar(
-                            'ক্যাটাগরি অনুযায়ী প্রোডাক্ট শীঘ্রই আসছে...',
-                            context,
-                            isError: false,
-                          );
-                        },
+                        onTap: category.id == null
+                            ? null
+                            : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => CategoryProductsScreen(
+                                      categoryId: category.id!,
+                                      categoryName: category.name ?? '',
+                                    ),
+                                  ),
+                                ),
                         child: CategoryWidget(
                           category: category,
                           index: index,
