@@ -44,7 +44,10 @@ class OrderAmountCalculation extends StatelessWidget {
           //   child: Divider(height: 2, color: ColorResources.hintTextColor),),
 
 
+          AmountWidget(title: 'ডেলিভারি চার্জ',
+              amount: PriceConverter.convertPrice(context, shippingCost)),
+
           AmountWidget(title: getTranslated('total_payable', context),
-            amount: PriceConverter.convertPrice(context, (itemTotalAmount))) ,]));
+            amount: PriceConverter.convertPrice(context, itemTotalAmount + shippingCost)) ,]));
   }
 }

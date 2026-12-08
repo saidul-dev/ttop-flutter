@@ -4,6 +4,7 @@ import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checko
 import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/models/place_order_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/local_address/controllers/local_address_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/local_cart/controllers/local_cart_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/models/item_place_order_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/delivery_charge_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile_contrroller.dart';
@@ -52,9 +53,10 @@ class CheckoutScreen extends StatefulWidget {
   /// Whether this checkout is for a multi-item local cart.
   bool get isLocalCart => cartItems != null && cartItems!.isNotEmpty;
 
-  /// Total price across all cart items (or single item).
+  /// Total price across all cart items (or single item). Each item's price is already its line
+  /// total (unit price × quantity), as the cart and the product page pass it.
   double get resolvedPrice => isLocalCart
-      ? cartItems!.fold(0.0, (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1))
+      ? cartItems!.fold(0.0, (sum, item) => sum + (item.price ?? 0))
       : (itemPlaceOrderModel.price ?? 0);
 
   /// Total quantity across all cart items (or single item).
@@ -154,7 +156,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                           orderItemIds: widget.resolvedItemIds,
                           orderItemQuantities: widget.resolvedItemQuantities,
                           deliveryCharge: deliveryCharge,
-                          orderTotal: widget.resolvedPrice + deliveryCharge,
+                          orderTotal: widget.resolvedPrice, // products only, like the website; delivery is sent apart
                           note: orderProvider.orderNoteController.text,
                         );
 
@@ -455,6 +457,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
   void _callback(bool isSuccess, String message, String orderID, bool createAccount) async {
     if(isSuccess) {
+        // The cart's items are in this order now; leaving them would invite a second order by mistake.
+        if (widget.isLocalCart) {
+          Provider.of<LocalCartController>(context, listen: false).clearCart();
+        }
         Navigator.of(Get.context!).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const DashBoardScreen()), (route) => false);
         showAnimatedDialog(context, OrderPlaceDialogWidget(
           icon: Icons.check,

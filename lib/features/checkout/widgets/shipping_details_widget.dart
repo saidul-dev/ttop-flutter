@@ -84,12 +84,18 @@ class _ShippingDetailsWidgetState extends State<ShippingDetailsWidget> {
                         final localAddrController = Provider.of<LocalAddressController>(context, listen: false);
                         if (localAddrController.isEmpty) {
                           // No saved addresses -> open LocalAddressListScreen
+                          // Use the address added there, so the checkout doesn't ask to pick it again.
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (_) => const LocalAddressListScreen(),
                             ),
-                          );
+                          ).then((_) {
+                            final selected = localAddrController.selectedAddress;
+                            if (mounted && selected != null) {
+                              widget.onSubmit(selected.phone, selected.address);
+                            }
+                          });
                         } else {
                           // Saved addresses exist -> open bottom sheet with address list
                           showModalBottomSheet(

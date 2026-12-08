@@ -29,16 +29,16 @@ class Data {
   String? address;
   String? note;
   String? paymentMethod;
-  Null? discountCode;
-  Null? discount;
+  dynamic discountCode;
+  double? discount;
   double? orderTotal;
   String? status;
   String? paymentStatus;
   int? deliveryCharge;
-  Null? deliveryTime;
+  dynamic deliveryTime;
   String? createdAt;
   String? updatedAt;
-  Null? deletedAt;
+  dynamic deletedAt;
   List<OrderedItem>? orderedItem;
   List<Null>? orderPayment;
 
@@ -70,11 +70,11 @@ class Data {
     note = json['note'];
     paymentMethod = json['payment_method'];
     discountCode = json['discount_code'];
-    discount = json['discount'];
+    discount = double.tryParse(json['discount'].toString()); // sent as "0.00"
     orderTotal = double.tryParse(json['order_total'].toString());
     status = json['status'];
     paymentStatus = json['payment_status'];
-    deliveryCharge = int.tryParse(json['delivery_charge'].toString());
+    deliveryCharge = double.tryParse(json['delivery_charge'].toString())?.round(); // sent as "70.00"
     deliveryTime = json['delivery_time'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
@@ -132,7 +132,7 @@ class OrderedItem {
   String? totalPrice;
   String? createdAt;
   String? updatedAt;
-  Null? deletedAt;
+  dynamic deletedAt;
   Product? product;
 
   OrderedItem(
@@ -189,15 +189,15 @@ class Product {
   int? unitId;
   String? code;
   int? vendorId;
-  Null? businessCategoryId;
-  Null? packageId;
+  dynamic businessCategoryId;
+  dynamic packageId;
   String? regularPrice;
   String? discountPrice;
   String? maxRetailPrice;
   String? points;
   String? productDetails;
   String? image;
-  Null? deleveryTime;
+  dynamic deleveryTime;
   String? deliveryCharge;
   String? quantity;
   int? addedBy;
@@ -290,7 +290,7 @@ class Unit {
   String? name;
   String? createdAt;
   String? updatedAt;
-  Null? deletedAt;
+  dynamic deletedAt;
 
   Unit({this.id, this.name, this.createdAt, this.updatedAt, this.deletedAt});
 

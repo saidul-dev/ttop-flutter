@@ -222,7 +222,7 @@ class ProductData {
 class ProductCategory {
   int? id;
   String? name;
-  Null? parentId;
+  dynamic parentId;
   String? image;
   String? createdAt;
   String? updatedAt;
@@ -265,7 +265,7 @@ class Unit {
   String? name;
   String? createdAt;
   String? updatedAt;
-  Null? deletedAt;
+  dynamic deletedAt;
 
   Unit({this.id, this.name, this.createdAt, this.updatedAt, this.deletedAt});
 
@@ -316,9 +316,9 @@ class Package {
   String? title;
   int? price;
   int? maxEarnPerDay;
-  Null? createdAt;
-  Null? updatedAt;
-  Null? deletedAt;
+  dynamic createdAt;
+  dynamic updatedAt;
+  dynamic deletedAt;
 
   Package(
       {this.id,

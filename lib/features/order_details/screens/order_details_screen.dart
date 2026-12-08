@@ -233,7 +233,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
 
                   const SizedBox(height: Dimensions.marginSizeDefault),
-                  OrderAmountCalculation(orderProvider: orderProvider,itemTotalAmount: orderProvider.ttopOrderDetailsModel?.data?.orderTotal ?? 0,discount: 0,eeDiscount: 0,shippingCost: 10, tax: 5,),
+                  OrderAmountCalculation(orderProvider: orderProvider,itemTotalAmount: orderProvider.ttopOrderDetailsModel?.data?.orderTotal ?? 0,discount: 0,eeDiscount: 0,
+                    shippingCost: (orderProvider.ttopOrderDetailsModel?.data?.deliveryCharge ?? 0).toDouble(), tax: 0,),
 
                   ShippingAndBillingWidget(orderProvider: orderProvider),
 

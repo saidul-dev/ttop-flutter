@@ -107,16 +107,16 @@ class OrderData {
   String? address;
   String? note;
   String? paymentMethod;
-  Null? discountCode;
-  Null? discount;
+  String? discountCode;
+  double? discount;
   double? orderTotal;
   String? status;
   String? paymentStatus;
   int? deliveryCharge;
-  Null? deliveryTime;
+  dynamic deliveryTime;
   String? createdAt;
   String? updatedAt;
-  Null? deletedAt;
+  dynamic deletedAt;
 
   OrderData(
       {this.id,
@@ -143,12 +143,12 @@ class OrderData {
     address = json['address'];
     note = json['note'];
     paymentMethod = json['payment_method'];
-    discountCode = json['discount_code'];
-    discount = json['discount'];
+    discountCode = json['discount_code']?.toString();
+    discount = double.tryParse(json['discount'].toString()); // sent as "0.00"
     orderTotal =  double.tryParse(json['order_total'].toString());
     status = json['status'];
     paymentStatus = json['payment_status'];
-    deliveryCharge = int.tryParse(json['delivery_charge'].toString());
+    deliveryCharge = double.tryParse(json['delivery_charge'].toString())?.round(); // sent as "70.00"
     deliveryTime = json['delivery_time'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];

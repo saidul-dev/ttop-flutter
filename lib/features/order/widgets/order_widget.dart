@@ -36,7 +36,8 @@ class OrderWidget extends StatelessWidget {
                         style: textMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                    Text(PriceConverter.convertPrice(context,  orderModel!.orderTotal),
+                    // order_total is the products only; the customer also pays the delivery charge.
+                    Text(PriceConverter.convertPrice(context, (orderModel!.orderTotal ?? 0) + (orderModel!.deliveryCharge ?? 0)),
                       style: textBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: ColorResources.getPrimary(context)),),])
                 ),
 
