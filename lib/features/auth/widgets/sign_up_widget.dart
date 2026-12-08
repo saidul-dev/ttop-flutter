@@ -92,7 +92,8 @@ class SignUpWidgetState extends State<SignUpWidget> {
                           right: Dimensions.marginSizeDefault, top: Dimensions.marginSizeSmall),
                         child: CustomTextFieldWidget(
                           prefixIcon: Images.phoneIcon,
-                          isEnabled: false,
+                          // Typed here when registering without OTP; fixed when it came from the OTP step.
+                          isEnabled: widget.phoneNumber.isEmpty,
                           hintText: getTranslated('enter_mobile_number', context),
                           labelText: getTranslated('enter_mobile_number', context),
                           controller: _phoneController,
@@ -155,6 +156,14 @@ class SignUpWidgetState extends State<SignUpWidget> {
                           controller: _referController,
                           focusNode: _referFocus,
                           inputAction: TextInputAction.done)),
+                      Padding(
+                        padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeExtraSmall),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('রেফার কোড না থাকলে খালি রাখুন',
+                              style: textRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+                        ),
+                      ),
 
                     const SizedBox(height: Dimensions.paddingSizeDefault),
                     // const ConditionCheckBox(),
@@ -218,7 +227,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
                               register.phone = phoneNumber;
                               register.password = password;
                               register.confirmPassword = password;
-                              register.referalCode = _referController.text;
+                              register.referalCode = _referController.text.trim();
 
                               print("======>>${register.toJson()}");
                               authProvider.registration(register, route);

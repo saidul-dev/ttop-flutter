@@ -29,6 +29,10 @@ class SignInWidget extends StatefulWidget {
 }
 
 class SignInWidgetState extends State<SignInWidget> {
+  /// Registration asks for an OTP first. Off for now: users register straight away with their phone
+  /// number, no OTP. The OTP screens are kept; set this to true to bring the OTP step back.
+  static const bool _registrationNeedsOtp = false;
+
   TextEditingController? _emailController;
   TextEditingController? _passwordController;
   GlobalKey<FormState>? _formKeyLogin;
@@ -160,7 +164,11 @@ class SignInWidgetState extends State<SignInWidget> {
                 return GestureDetector(onTap: () {
                     if (!authProvider.isLoading) {
                       // Provider.of<AuthController>(context, listen: false).getGuestIdUrl();
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgetPasswordScreen()));
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => _registrationNeedsOtp
+                          // Old flow: phone number -> OTP code -> registration form.
+                          ? const ForgetPasswordScreen()
+                          // Straight to the registration form; the phone number is typed there.
+                          : const AuthScreenRegistrationRegistrationRegistration(phoneNumber: '')));
                     }
                   },
                   child: Container(width: double.infinity, height: 40, alignment: Alignment.center,
