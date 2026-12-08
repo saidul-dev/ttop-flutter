@@ -1,16 +1,13 @@
 
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_directionality_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/domain/models/login_auth_data.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/controllers/product_details_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/models/product_details_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/models/ttop_product_details_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/color_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/product_helper.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/product_price.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/controllers/theme_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
@@ -29,16 +26,8 @@ class ProductTitleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool _isLoggedIn = Provider.of<AuthController>(context, listen: false).isLoggedIn();
-    UserData? _userData = Provider.of<AuthController>(context, listen: false).userData;
-    bool isPaid = _isLoggedIn && _userData?.paymentStatus == 'paid';
-    bool isPackage = productModel?.productDetails?.packageId != null;
-
-    double discountPriceWithQuantity =  productModel?.productDetails?.discountPrice != null && double.parse(productModel?.productDetails?.discountPrice ?? '0') > 0 ?
-    double.tryParse(isPaid ? productModel!.productDetails!.discountPrice! : '0')! * quantity! : 0;
-    double priceWithQuantity =  double.tryParse(
-      isPaid ? productModel!.productDetails!.regularPrice! : productModel!.productDetails!.maxRetailPrice!
-    )! * quantity!;
+    final int qty = quantity ?? 1;
+    final ProductPrice price = ProductPrice.of(productModel?.productDetails);
 
     return productModel != null? Container(
       padding: const EdgeInsets.symmetric(horizontal : Dimensions.homePagePadding),
@@ -52,79 +41,44 @@ class ProductTitleWidget extends StatelessWidget {
 
 
 
-            (_isLoggedIn && isPaid && !isPackage) ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                productModel?.productDetails?.discountPrice!= null && double.parse(productModel!.productDetails!.discountPrice ?? '0') > 0 ?
-                Row(children: [
-                  Text(
-                    'ডিসকাউন্ট মূল্য : ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, // Bold text
-                      color: Colors.black, // Text color
+            // Price plate, as on the website: the price to pay (selling price x quantity), the "% ছাড়"
+            // label and, when discounted, the MRP struck through under it.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Text(PriceConverter.convertPrice(context, price.selling * qty),
+                      style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge)),
+                  if (price.hasDiscount) ...[
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.error,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text('${price.discountPercent}% ছাড়',
+                          style: textMedium.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
                     ),
-                  ),
-
-                  Text(PriceConverter.convertPrice(context,  double.parse(productModel!.productDetails!.discountPrice ?? '0') * quantity!),
-                      style: titleRegular.copyWith(color: Theme.of(context).hintColor,
-                          decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeLarge))
-                ],) : const SizedBox.shrink(),
-                const SizedBox(height: 8),
-
-                Row(children: [
-                  Text(
-                    'রিসেলার মূল্য : ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, // Bold text
-                      color: Colors.black, // Text color
-                    ),
-                  ),
-
-                  Text(PriceConverter.convertPrice(context, double.tryParse(productModel!.productDetails!.regularPrice!)! * quantity!),
-                      style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)
-                  ),
-                ],),
-                const SizedBox(height: 8),
-
-
-                Row(children: [
-                  Text(
-                    'সর্বোচ্চ বিক্রয় মূল্য : ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, // Bold text
-                      color: Colors.black, // Text color
-                    ),
-                  ),
-
-                  // productModel?.productDetails?.discountPrice != null && double.parse(productModel?.productDetails?.discountPrice ?? '0') > 0 ?
-                  // Text(PriceConverter.convertPrice(context, double.tryParse(productModel!.productDetails!.discountPrice!)! * quantity!),
-                  //     style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)
-                  // ) :
-                  Text(PriceConverter.convertPrice(context, double.tryParse(productModel!.productDetails!.maxRetailPrice!)! * quantity!),
-                      style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)
-                  ),
+                  ],
                 ]),
-              ],
-            ) :
-            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Text(PriceConverter.convertPrice(context, double.tryParse(isPackage ? productModel!.productDetails!.regularPrice! : productModel!.productDetails!.maxRetailPrice!)! * quantity!),
-                  style: robotoBold.copyWith(color: Theme.of(context).primaryColor)
-              )
-
-              // productModel?.productDetails?.discountPrice!= null && double.parse(productModel!.productDetails!.discountPrice ?? '0') > 0 ?
-              // Text(PriceConverter.convertPrice(context,  double.parse(productModel!.productDetails!.maxRetailPrice ?? '0')),
-              //     style: titleRegular.copyWith(color: Theme.of(context).hintColor,
-              //         decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeLarge)) : const SizedBox.shrink(),
-              // const SizedBox(width: 8),
-              //
-              // productModel?.productDetails?.discountPrice != null && double.parse(productModel?.productDetails?.discountPrice ?? '0') > 0 ?
-              // Text(PriceConverter.convertPrice(context, double.tryParse(productModel!.productDetails!.discountPrice!)! * quantity!),
-              //     style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)
-              // ) : Text(PriceConverter.convertPrice(context, double.tryParse(productModel!.productDetails!.maxRetailPrice!)! * quantity!),
-              //     style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)
-              // ),
-            ]
-          ),
+                if (price.hasDiscount) ...[
+                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  Row(children: [
+                    Text('সর্বোচ্চ খুচরা মূল্য ',
+                        style: textRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall)),
+                    Text(PriceConverter.convertPrice(context, price.mrp * qty),
+                        style: textRegular.copyWith(color: Theme.of(context).hintColor,
+                            decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeSmall)),
+                  ]),
+                ],
+              ]),
+            ),
 
 
 

@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
+import 'package:flutter_sixvalley_ecommerce/features/reseller/domain/repositories/reseller_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/facebook_login_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/google_login_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/domain/repositories/auth_repository.dart';
@@ -106,6 +107,7 @@ Future<void> init() async {
   // Repository
   sl.registerLazySingleton(() => CategoryRepository(dioClient: sl()));
   sl.registerLazySingleton(() => CatalogRepository(dioClient: sl()));
+  sl.registerLazySingleton(() => ResellerRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ProductRepository(dioClient: sl()));
   sl.registerLazySingleton(() => BannerRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AuthRepository(dioClient: sl(), sharedPreferences: sl()));

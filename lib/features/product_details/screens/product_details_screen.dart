@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custome_drawer.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/domain/models/login_auth_data.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/screens/auth_screen_login.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/screens/checkout_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
@@ -22,6 +21,8 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_wid
 import 'package:flutter_sixvalley_ecommerce/features/home/shimmers/product_details_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shop/screens/shop_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
+import 'package:flutter_sixvalley_ecommerce/features/reseller/widgets/reseller_link_box.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/product_price.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/title_row_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shop/widgets/shop_product_view_list.dart';
@@ -73,19 +74,9 @@ class _ProductDetailsState extends State<ProductDetails> {
           builder: (context, details, child) {
 
             if(details.productDetails != null) {
-              bool _isLoggedIn = Provider.of<AuthController>(context, listen: false).isLoggedIn();
-              UserData? _userData = Provider.of<AuthController>(context, listen: false).userData;
-              bool isPaid = _isLoggedIn && _userData?.paymentStatus == 'paid';
-              bool isPackage = details.productDetails!.productDetails?.packageId != null;
-
-              if(isPackage) {
-                discountPriceWithQuantity = 0;
-                priceWithQuantity =  double.tryParse(details.productDetails!.productDetails!.regularPrice!)!;
-              } else {
-                discountPriceWithQuantity =  details.productDetails?.productDetails?.discountPrice != null && double.parse(details.productDetails?.productDetails?.discountPrice ?? '0') > 0 ?
-                double.tryParse(isPaid ? details.productDetails!.productDetails!.discountPrice! : '0')! * _quantity! : 0;
-                priceWithQuantity =  double.tryParse( isPaid ? details.productDetails!.productDetails!.regularPrice! :  details.productDetails!.productDetails!.maxRetailPrice!)! * _quantity!;
-              }
+              // Everyone pays the selling price (MRP less the discount), as on the website.
+              discountPriceWithQuantity = 0;
+              priceWithQuantity = ProductPrice.of(details.productDetails!.productDetails).selling * _quantity;
             }
 
 
@@ -157,6 +148,14 @@ class _ProductDetailsState extends State<ProductDetails> {
                     productSpecification: details.productDetails?.productDetails?.productDetails ?? '',
                   ),
                 ),
+
+                // Resellers: sell this product at their own price through a link (the website's "রিসেলার হিসেবে বিক্রি করুন" box).
+                if (details.productDetails?.productDetails?.id != null)
+                  ResellerLinkBox(
+                    key: ValueKey('reseller-${details.productDetails!.productDetails!.id}'),
+                    productId: details.productDetails!.productDetails!.id!,
+                    productName: details.productDetails!.productDetails!.name ?? '',
+                  ),
 
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 

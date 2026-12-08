@@ -1,98 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_image_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/auth/domain/models/login_auth_data.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/data/model/admin_product_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/local_cart/widgets/cart_control_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/screens/product_details_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/product_price.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
-import 'package:provider/provider.dart';
 
 class ProductWidget extends StatelessWidget {
   final ProductData productModel;
   final int productNameLine;
   const ProductWidget({super.key, required this.productModel, this.productNameLine = 2});
 
-  /// Resolves the effective unit price used for local cart entry.
-  double _resolveUnitPrice(BuildContext context) {
-    final bool isLoggedIn = Provider.of<AuthController>(context, listen: false).isLoggedIn();
-    final UserData? userData = Provider.of<AuthController>(context, listen: false).userData;
-    final bool isPaid = isLoggedIn && userData?.paymentStatus == 'paid';
-    final bool isPackage = productModel.packageId != null;
+  /// The price the customer pays and its MRP, by the website's rule (see [ProductPrice]).
+  ProductPrice get _price => ProductPrice.of(productModel);
 
-    if (isPackage || (isLoggedIn && isPaid && !isPackage)) {
-      final discount = double.tryParse(productModel.discountPrice ?? '0') ?? 0;
-      if (discount > 0) return discount;
-      return double.tryParse(productModel.regularPrice ?? '0') ?? 0;
-    }
-    return double.tryParse(productModel.maxRetailPrice ?? '0') ?? 0;
-  }
-
-  Widget _buildPriceSection(
-    BuildContext context, {
-    required bool isPackage,
-    required bool isLoggedIn,
-    required bool isPaid,
-  }) {
-    if (isPackage || (isLoggedIn && isPaid && !isPackage)) {
-      final double regular = double.tryParse(productModel.regularPrice ?? '0') ?? 0;
-      final double discount = double.tryParse(productModel.discountPrice ?? '0') ?? 0;
-      final bool hasDiscount = productModel.discountPrice != null && discount > 0;
-
-      return Row(
-        mainAxisAlignment: hasDiscount ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
-        children: [
-          if (hasDiscount)
-            Flexible(
-              child: Text(
-                PriceConverter.convertPrice(context, regular),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: titleRegular.copyWith(
-                  color: Theme.of(context).hintColor,
-                  decoration: TextDecoration.lineThrough,
-                  fontSize: Dimensions.fontSizeSmall,
-                ),
-              ),
-            ),
-          if (hasDiscount) const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              PriceConverter.convertPrice(context, hasDiscount ? discount : regular),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: robotoBold.copyWith(
-                color: Theme.of(context).primaryColor,
-                fontSize: Dimensions.fontSizeDefault,
-              ),
+  /// The selling price in bold and, when discounted, the MRP struck through under it (as on the website's product card).
+  Widget _buildPriceSection(BuildContext context) {
+    final ProductPrice price = _price;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          PriceConverter.convertPrice(context, price.selling),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: robotoBold.copyWith(
+            color: Theme.of(context).primaryColor,
+            fontSize: Dimensions.fontSizeDefault,
+          ),
+        ),
+        if (price.hasDiscount)
+          Text(
+            PriceConverter.convertPrice(context, price.mrp),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: titleRegular.copyWith(
+              color: Theme.of(context).hintColor,
+              decoration: TextDecoration.lineThrough,
+              fontSize: Dimensions.fontSizeSmall,
             ),
           ),
-        ],
-      );
-    }
-
-    final double mrp = double.tryParse(productModel.maxRetailPrice ?? '0') ?? 0;
-    return Text(
-      PriceConverter.convertPrice(context, mrp),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: robotoBold.copyWith(
-        color: Theme.of(context).primaryColor,
-        fontSize: Dimensions.fontSizeDefault,
-      ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool isLoggedIn = Provider.of<AuthController>(context, listen: false).isLoggedIn();
-    final UserData? userData = Provider.of<AuthController>(context, listen: false).userData;
-    final bool isPaid = isLoggedIn && userData?.paymentStatus == 'paid';
-    final bool isPackage = productModel.packageId != null;
-    final double unitPrice = _resolveUnitPrice(context);
+    final ProductPrice price = _price;
+    final double unitPrice = price.selling;
 
     return Container(
       margin: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
@@ -152,6 +110,22 @@ class ProductWidget extends StatelessWidget {
                           unitPrice: unitPrice,
                         ),
                       ),
+                      if (price.hasDiscount)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.error,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '-${price.discountPercent}%',
+                              style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeExtraSmall),
+                            ),
+                          ),
+                        ),
                       Positioned(
                         bottom: 8,
                         right: 8,
@@ -166,7 +140,7 @@ class ProductWidget extends StatelessWidget {
                   ),
                 ),
 
-                // ── Compact Product Title & Role-Based Price ──
+                // ── Compact Product Title & Price ──
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
                   child: Column(
@@ -184,12 +158,7 @@ class ProductWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      _buildPriceSection(
-                        context,
-                        isPackage: isPackage,
-                        isLoggedIn: isLoggedIn,
-                        isPaid: isPaid,
-                      ),
+                      _buildPriceSection(context),
                     ],
                   ),
                 ),
