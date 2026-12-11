@@ -2,6 +2,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/features/reseller/domain/repositories/reseller_repository.dart';
+import 'package:flutter_sixvalley_ecommerce/features/dealer/controllers/dealer_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/dealer/domain/repositories/dealer_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/facebook_login_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/google_login_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/domain/repositories/auth_repository.dart';
@@ -122,6 +124,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => OrderRepository(dioClient: sl()));
   sl.registerLazySingleton(() => OrderDetailsRepository(dioClient: sl()));
   sl.registerLazySingleton(() => WalletRepository(dioClient: sl()));
+  sl.registerLazySingleton(() => DealerRepository(dioClient: sl()));
 
 
   // Provider
@@ -142,6 +145,7 @@ Future<void> init() async {
   sl.registerFactory(() => OrderController(orderServiceInterface: sl()));
   sl.registerFactory(() => OrderDetailsController(orderDetailsServiceInterface: sl()));
   sl.registerFactory(() => WalletController(walletServiceInterface: sl()));
+  sl.registerFactory(() => DealerController(repository: sl()));
   sl.registerFactory(() => LocalCartController(sharedPreferences: sl()));
   sl.registerFactory(() => LocalWishlistController(sharedPreferences: sl()));
   sl.registerFactory(() => LocalAddressController(sharedPreferences: sl()));

@@ -26,6 +26,7 @@ import 'package:flutter_sixvalley_ecommerce/features/wallet/controllers/wallet_c
 import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/push_notification/models/notification_body.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/dealer/controllers/dealer_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/controllers/cart_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shop/controllers/shop_controller.dart';
@@ -107,6 +108,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<OrderController>()),
       ChangeNotifierProvider(create: (context) => di.sl<OrderDetailsController>()),
       ChangeNotifierProvider(create: (context) => di.sl<WalletController>()),
+      ChangeNotifierProvider(create: (context) => di.sl<DealerController>()),
       ChangeNotifierProvider(create: (context) => di.sl<LocalCartController>()),
       ChangeNotifierProvider(create: (context) => di.sl<LocalWishlistController>()),
       ChangeNotifierProvider(create: (context) => di.sl<LocalAddressController>()),

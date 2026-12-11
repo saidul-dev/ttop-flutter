@@ -6,7 +6,8 @@ class AppConstants {
   static const String slogan = 'Your trusted reseller shop';
   static const String appVersion = '14.7';
   // static const String baseUrl = 'http://165.232.177.225:8080';z
-  static const String baseUrl = 'https://ttop.com.bd';
+  // Point a debug build at another server with: flutter run --dart-define=BASE_URL=http://127.0.0.1:8000
+  static const String baseUrl = String.fromEnvironment('BASE_URL', defaultValue: 'https://ttop.com.bd');
   static const String userId = 'userId';
   static const String name = 'name';
 
@@ -20,6 +21,19 @@ class AppConstants {
   static const String signUpUri = '/api/auth/signUp';
   static const String signInUri = '/api/auth/login';
   static const String sendOtpUri = '/api/auth/send-otp';
+
+  // Partner panel (merchant dealer, dealer, shop)
+  static const String dealerSummaryUri = '/api/dealer/summary';
+  static const String dealershipStatusUri = '/api/dealer/dealership-status';
+  static const String dealershipResubmitUri = '/api/dealer/dealership-resubmit';
+  static const String dealerOrdersUri = '/api/dealer/orders';
+  static const String dealerCatalogUri = '/api/dealer/catalog';
+  static const String dealerSalesUri = '/api/dealer/sales';
+  static const String dealerBuyersUri = '/api/dealer/buyers';
+  static const String dealerNetworkUri = '/api/dealer/network';
+  static const String dealerStockUri = '/api/dealer/stock';
+  static const String dealerTeamUri = '/api/dealer/team';
+  static const String dealerShopsUri = '/api/dealer/shops';
   static const String registrationUri = '/api/auth/signUp';
   static const String orderPlaceUri = '/api/submit-order';
   static const String orderUri = '/api/purchase-order';
