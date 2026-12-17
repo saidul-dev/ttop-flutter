@@ -34,6 +34,7 @@ class AppConstants {
   static const String dealerStockUri = '/api/dealer/stock';
   static const String dealerTeamUri = '/api/dealer/team';
   static const String dealerShopsUri = '/api/dealer/shops';
+  static const String appNoticesUri = '/api/app-notices';
   static const String registrationUri = '/api/auth/signUp';
   static const String orderPlaceUri = '/api/submit-order';
   static const String orderUri = '/api/purchase-order';
