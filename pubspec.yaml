@@ -2,7 +2,7 @@ name: flutter_sixvalley_ecommerce
 description: A new Flutter setup application for starting a project.
 
 publish_to: 'none'
-version: 1.0.1+4
+version: 1.0.5+8
 environment:
   sdk: '>=3.2.1 <4.0.0'
 
@@ -73,6 +73,7 @@ dependencies:
   readmore: ^3.0.0
   open_file_manager: ^1.0.2
   flutter_sslcommerz: 2.3.9
+  in_app_update: ^4.2.5
 
 
 dev_dependencies:

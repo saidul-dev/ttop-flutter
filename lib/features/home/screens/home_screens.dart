@@ -11,6 +11,8 @@ import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_l
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/featured_product_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/home_business_category_view.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/social_quick_links_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/notice/controllers/notice_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/notice/widgets/home_notice_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/enums/product_type.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/widgets/products_list_widget.dart';
@@ -32,6 +34,8 @@ class HomePage extends StatefulWidget {
     // UserData? _userData = Provider.of<AuthController>(context, listen: false).userData;
     //
     // Provider.of<WalletController>(Get.context!, listen: false).getTransactionPointList(_userData?.id ?? 0);
+
+    Provider.of<NoticeController>(Get.context!, listen: false).getNotices();
 
     Provider.of<BannerController>(Get.context!, listen: false).getBannerList(reload);
 
@@ -139,6 +143,9 @@ class _HomePageState extends State<HomePage> {
                     // Product search
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                     const HomeSearchBarWidget(),
+
+                    // Admin notices (admin panel → Notice; only the ones turned on)
+                    const HomeNoticeWidget(),
 
                     // 1. Hero Banner Slider
                     const SizedBox(height: Dimensions.paddingSizeSmall),

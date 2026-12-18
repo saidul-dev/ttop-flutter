@@ -7,6 +7,7 @@ import 'package:flutter_sixvalley_ecommerce/features/local_cart/screens/local_ca
 import 'package:flutter_sixvalley_ecommerce/features/checkout/screens/checkout_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/models/item_place_order_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/screens/order_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/app_update_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/network_info.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
@@ -41,6 +42,9 @@ class DashBoardScreenState extends State<DashBoardScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AppUpdateHelper.checkForUpdate(context);
+    });
     if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
       Provider.of<AuthController>(context, listen: false).getUserData();
       Provider.of<AuthController>(context, listen: false).getUserInfo();
